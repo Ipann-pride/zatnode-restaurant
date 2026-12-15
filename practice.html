@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZatNode Restaurant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #FFF0F5;
+            color: #704653;
+        }
+
+        header {
+            background: #F8BBD0;
+            color: #80465A;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        header img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        nav {
+            background: #F4C2D7;
+            text-align: center;
+            padding: 15px;
+        }
+
+        nav a {
+            color: #80465A;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #C45B85;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #D98BAA;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #F3C4D5;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #F8BBD0;
+            color: #80465A;
+        }
+
+        tr:nth-child(even) {
+            background: #FFF5F8;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #E8A9C1;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            background: #EFA9C2;
+            color: white;
+            border: none;
+            padding: 14px;
+            margin-top: 25px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #D98BAA;
+        }
+
+        .jumlah {
+            background: #FFF0F5;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #C45B85;
+            text-align: center;
+        }
+
+        footer {
+            background: #F4C2D7;
+            color: #80465A;
+            text-align: center;
+            padding: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+
+        <h1>ZatNode Restaurant</h1>
+
+        <p>Selamat datang ke ZatNode Restaurant!</p>
+
+        <img src="image.jpg" alt="ZatNode Restaurant">
+
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav>
+
+        <a href="#makanan">Makanan</a>
+
+        <a href="#minuman">Minuman</a>
+
+        <a href="#pencuci-mulut">Pencuci Mulut</a>
+
+        <a href="#tempahan">Tempahan</a>
+
+    </nav>
+
+    <main>
+
+        <!-- MENU MAKANAN -->
+        <section id="makanan">
+
+            <h2>Menu Makanan</h2>
+
+            <table>
+
+                <tr>
+                    <th>Nama Makanan</th>
+                    <th>Harga</th>
+                </tr>
+
+                <tr>
+                    <td>Burger</td>
+                    <td>RM 8.00</td>
+                </tr>
+
+                <tr>
+                    <td>Nasi Lemak</td>
+                    <td>RM 5.00</td>
+                </tr>
+
+            </table>
+
+        </section>
+
+        <!-- MENU MINUMAN -->
+        <section id="minuman">
+
+            <h2>Menu Minuman</h2>
+
+            <table>
+
+                <tr>
+                    <th>Nama Minuman</th>
+                    <th>Harga</th>
+                </tr>
+
+                <tr>
+                    <td>Teh O Ais</td>
+                    <td>RM 1.00</td>
+                </tr>
+
+                <tr>
+                    <td>Milo Ais</td>
+                    <td>RM 2.00</td>
+                </tr>
+
+            </table>
+
+        </section>
+
+        <!-- MENU PENCUCI MULUT -->
+        <section id="pencuci-mulut">
+
+            <h2>Menu Pencuci Mulut</h2>
+
+            <table>
+
+                <tr>
+                    <th>Nama Pencuci Mulut</th>
+                    <th>Harga</th>
+                </tr>
+
+                <tr>
+                    <td>Kek Coklat</td>
+                    <td>RM 3.00</td>
+                </tr>
+
+            </table>
+
+        </section>
+
+        <!-- BORANG TEMPAHAN -->
+        <section id="tempahan">
+
+            <h2>Buat Tempahan</h2>
+
+            <form id="borangTempahan">
+
+                <label for="nama">Nama:</label>
+
+                <input
+                    type="text"
+                    id="nama"
+                    placeholder="Masukkan nama anda"
+                    required
+                >
+
+                <label for="telefon">Nombor Telefon:</label>
+
+                <input
+                    type="tel"
+                    id="telefon"
+                    placeholder="Contoh: 0123456789"
+                    required
+                >
+
+                <!-- ALAMAT WAJIB -->
+                <label for="alamat">Alamat Pelanggan (Wajib):</label>
+
+                <textarea
+                    id="alamat"
+                    placeholder="Masukkan alamat penuh penghantaran"
+                    rows="3"
+                    required
+                ></textarea>
+
+                <label for="makanan-pilihan">Makanan:</label>
+
+                <select id="makanan-pilihan" required>
+
+                    <option value="Burger">Burger - RM 8.00</option>
+
+                    <option value="Nasi Lemak">Nasi Lemak - RM 5.00</option>
+
+                    <option value="Tiada">Tiada - RM 0.00</option>
+
+                </select>
+
+                <label for="minuman-pilihan">Minuman:</label>
+
+                <select id="minuman-pilihan" required>
+
+                    <option value="Teh O Ais">Teh O Ais - RM 1.00</option>
+
+                    <option value="Milo Ais">Milo Ais - RM 2.00</option>
+
+                    <option value="Tiada">Tiada - RM 0.00</option>
+
+                </select>
+
+                <label for="pencuci-pilihan">Pencuci Mulut:</label>
+
+                <select id="pencuci-pilihan" required>
+
+                    <option value="Kek Coklat">Kek Coklat - RM 3.00</option>
+
+                    <option value="Tiada">Tiada - RM 0.00</option>
+
+                </select>
+
+                <!-- JUMLAH HARGA -->
+                <div class="jumlah">
+
+                    Jumlah Harga:
+
+                    <p id="jumlah">RM 12.00</p>
+
+                </div>
+
+                <button type="submit">
+                    Hantar Pesanan Melalui WhatsApp
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>Waktu operasi: 10:00 AM - 10:00 PM</p>
+
+        <p>Setiap hari</p>
+
+        <p>Alamat: Online</p>
+
+        <p>&copy; 2026 ZatNode Restaurant. All rights reserved.</p>
+
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // =================================
+        // NOMBOR WHATSAPP OWNER
+        // =================================
+
+        const nomborOwner = "601114502105";
+
+        // Gantikan nombor di atas dengan nombor owner.
+        // Gunakan kod negara 60 tanpa simbol + atau sengkang.
+
+
+        // HARGA MENU
+
+        const harga = {
+
+            makanan: {
+                "Burger": 8,
+                "Nasi Lemak": 5,
+                "Tiada": 0
+            },
+
+            minuman: {
+                "Teh O Ais": 1,
+                "Milo Ais": 2,
+                "Tiada": 0
+            },
+
+            pencuci: {
+                "Kek Coklat": 3,
+                "Tiada": 0
+            }
+
+        };
+
+
+        // AMBIL DATA HTML
+
+        const makanan = document.getElementById("makanan-pilihan");
+
+        const minuman = document.getElementById("minuman-pilihan");
+
+        const pencuci = document.getElementById("pencuci-pilihan");
+
+        const paparanJumlah = document.getElementById("jumlah");
+
+
+        // KIRA JUMLAH HARGA
+
+        function kiraJumlah() {
+
+            const total =
+                harga.makanan[makanan.value] +
+                harga.minuman[minuman.value] +
+                harga.pencuci[pencuci.value];
+
+            paparanJumlah.textContent = "RM " + total.toFixed(2);
+
+            return total;
+
+        }
+
+
+        // KEMAS KINI HARGA APABILA MENU DITUKAR
+
+        makanan.addEventListener("change", kiraJumlah);
+
+        minuman.addEventListener("change", kiraJumlah);
+
+        pencuci.addEventListener("change", kiraJumlah);
+
+        kiraJumlah();
+
+
+        // HANTAR TEMPAHAN KE WHATSAPP
+
+        document.getElementById("borangTempahan")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            // AMBIL MAKLUMAT PELANGGAN
+
+            const nama = document.getElementById("nama").value.trim();
+
+            const telefon = document.getElementById("telefon").value.trim();
+
+            const alamat = document.getElementById("alamat").value.trim();
+
+
+            // SEMAK MAKLUMAT WAJIB
+
+            if (!nama || !telefon || !alamat) {
+
+                alert("Sila lengkapkan semua maklumat pelanggan!");
+
+                return;
+
+            }
+
+
+            // AMBIL PILIHAN MENU
+
+            const pilihanMakanan = makanan.value;
+
+            const pilihanMinuman = minuman.value;
+
+            const pilihanPencuci = pencuci.value;
+
+
+            // KIRA JUMLAH
+
+            const total = kiraJumlah();
+
+
+            // BINA MESEJ WHATSAPP
+
+            const mesej =
+
+                "🍰 *TEMPAHAN ZATNODE RESTAURANT* 🍰\n\n" +
+
+                "👤 *MAKLUMAT PELANGGAN*\n" +
+
+                "Nama: " + nama + "\n" +
+
+                "Telefon: " + telefon + "\n" +
+
+                "Alamat: " + alamat + "\n\n" +
+
+                "🍔 *BUTIRAN TEMPAHAN*\n" +
+
+                "Makanan: " + pilihanMakanan + "\n" +
+
+                "Minuman: " + pilihanMinuman + "\n" +
+
+                "Pencuci mulut: " + pilihanPencuci + "\n\n" +
+
+                "💰 *JUMLAH HARGA*\n" +
+
+                "RM " + total.toFixed(2) + "\n\n" +
+
+                "Terima kasih kerana memilih ZatNode Restaurant!";
+
+
+            // BUKA WHATSAPP OWNER
+
+            const pautanWhatsApp =
+
+                "https://wa.me/" + nomborOwner +
+
+                "?text=" + encodeURIComponent(mesej);
+
+
+            window.open(pautanWhatsApp, "_blank");
+
+        });
+
+    </script>
+
+</body>
+</html>
