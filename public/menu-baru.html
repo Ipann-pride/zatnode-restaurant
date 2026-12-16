@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZatNode Restaurant</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: Arial, sans-serif; margin: 0; background: #FFF0F5; color: #704653; }
+header { background: #F8BBD0; color: #80465A; text-align: center; padding: 30px 15px; }
+header img { width: 200px; height: 200px; object-fit: cover; border-radius: 15px; }
+nav { background: #F4C2D7; text-align: center; padding: 15px; }
+nav a { color: #80465A; text-decoration: none; margin: 10px; font-weight: bold; }
+nav a:hover { color: #C45B85; }
+main { max-width: 850px; margin: auto; padding: 20px; }
+section { background: white; padding: 20px; margin-bottom: 25px; border-radius: 12px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+h2 { color: #D98BAA; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #F3C4D5; padding: 12px; text-align: left; }
+th { background: #F8BBD0; color: #80465A; }
+tr:nth-child(even) { background: #FFF5F8; }
+label, .kategori { display: block; margin-top: 15px; font-weight: bold; }
+input, select, textarea { width: 100%; padding: 12px; margin-top: 7px; border: 1px solid #E8A9C1; border-radius: 6px; font-size: 15px; font-family: Arial, sans-serif; }
+textarea { resize: vertical; }
+button { width: 100%; background: #EFA9C2; color: white; border: none; padding: 14px; margin-top: 25px; border-radius: 7px; font-size: 16px; cursor: pointer; }
+button:hover { background: #D98BAA; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Baris pesanan (pilihan menu + kuantiti) */
+.baris { display: flex; gap: 8px; align-items: center; margin-top: 7px; }
+.baris select { flex: 1; margin-top: 0; min-width: 0; }
+.baris input { width: 80px; margin-top: 0; text-align: center; }
+.baris input:disabled { background: #f5f5f5; color: #aaa; }
+.baris button { width: 44px; margin-top: 0; padding: 12px 0; background: #E8A9C1; font-size: 18px; line-height: 1; }
+.baris button:hover { background: #C45B85; }
+.pandu { font-size: 13px; font-weight: normal; color: #a07a88; }
+
+.jumlah { background: #FFF0F5; padding: 15px; margin-top: 20px; border-radius: 8px; font-size: 20px; font-weight: bold; color: #C45B85; text-align: center; }
+.jumlah p { margin: 8px 0 0; }
+
+/* Pembayaran */
+.kad-bayar { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px; border: 1px solid #E8A9C1; border-radius: 8px; cursor: pointer; font-weight: normal; }
+.kad-bayar input { width: auto; margin: 0; padding: 0; accent-color: #C45B85; }
+.kad-bayar strong { color: #80465A; }
+.kad-bayar:has(input:checked) { background: #FFF0F5; border-color: #C45B85; }
+
+.panel-qr { margin-top: 15px; padding: 18px; border: 1px dashed #E8A9C1; border-radius: 10px; text-align: center; background: #FFFAFC; }
+.panel-qr img.qr { display: block; margin: 12px auto; width: 100%; max-width: 260px; height: auto; border: 1px solid #F3C4D5; border-radius: 10px; background: white; }
+.qr-jumlah { font-size: 26px; font-weight: bold; color: #C45B85; margin: 4px 0 0; }
+.panel-qr label { text-align: left; }
+.panel-qr input[type="file"] { background: white; }
+.preview-bukti { display: block; margin: 12px auto 0; max-width: 180px; max-height: 220px; border-radius: 8px; border: 1px solid #F3C4D5; }
+.qr-hilang { color: #b3394f; font-size: 14px; }
+.nota { font-size: 13px; color: #a07a88; margin: 8px 0 0; }
+
+footer { background: #F4C2D7; color: #80465A; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ZatNode Restaurant</h1>
+  <p>Selamat datang ke ZatNode Restaurant!</p>
+  <img src="image.jpg" alt="ZatNode Restaurant">
+</header>
+
+<nav>
+  <a href="#makanan">Makanan</a>
+  <a href="#minuman">Minuman</a>
+  <a href="#pencuci-mulut">Pencuci Mulut</a>
+  <a href="#tempahan">Tempahan</a>
+</nav>
+
+<main>
+
+  <section id="makanan">
+    <h2>Menu Makanan</h2>
+    <table>
+      <tr><th>Nama Makanan</th><th>Harga</th></tr>
+      <tr><td>Burger Daging</td><td>RM 5.50</td></tr>
+      <tr><td>Burger Daging Double</td><td>RM 6.50</td></tr>
+      <tr><td>Burger Daging Special</td><td>RM 6.50</td></tr>
+      <tr><td>Burger Daging Double Special</td><td>RM 8.50</td></tr>
+      <tr><td>Burger Ayam</td><td>RM 5.00</td></tr>
+      <tr><td>Burger Ayam Double</td><td>RM 6.00</td></tr>
+      <tr><td>Burger Ayam Special</td><td>RM 6.00</td></tr>
+      <tr><td>Burger Ayam Double special</td><td>RM 8.00</td></tr>
+      <tr><td>Burger Ayam Crispy</td><td>RM 6.00</td></tr>
+      <tr><td>Burger Ayam Grill</td><td>RM 6.00</td></tr>
+      <tr><td>Chicken Wrap</td><td>RM 6.00</td></tr>
+      <tr><td>Nasi Lemak Kosong</td><td>RM 2.00</td></tr>
+      <tr><td>Nasi Lemak Telur Mata</td><td>RM 3.50</td></tr>
+      <tr><td>Nasi Lemak Ayam Goreng</td><td>RM 5.00</td></tr>
+      <tr><td>Nasi Ayam</td><td>RM 7.00</td></tr>
+      <tr><td>Ayam Goreng</td><td>RM 3.00</td></tr>
+      <tr><td>Ikan Goreng</td><td>RM 2.00</td></tr>
+      <tr><td>Ayam Bakar</td><td>RM 5.00</td></tr>
+      <tr><td>Ikan Bakar</td><td>RM 6.00</td></tr>
+      <tr><td>Nasi Putih</td><td>RM 1.00</td></tr>
+    </table>
+  </section>
+
+  <section id="minuman">
+    <h2>Menu Minuman</h2>
+    <table>
+      <tr><th>Nama Minuman</th><th>Harga</th></tr>
+      <tr><td>Mineral Water</td><td>RM 1.00</td></tr>
+      <tr><td>Teh O Ais</td><td>RM 2.50</td></tr>
+      <tr><td>Teh O Panas</td><td>RM 2.00</td></tr>
+      <tr><td>Kopi O Ais</td><td>RM 2.50</td></tr>
+      <tr><td>Kopi O Panas</td><td>RM 2.00</td></tr>
+      <tr><td>Teh Susu Ais</td><td>RM 3.00</td></tr>
+      <tr><td>Teh Susu Panas</td><td>RM 2.50</td></tr>
+      <tr><td>Kopi Susu Ais</td><td>RM 3.00</td></tr>
+      <tr><td>Kopi Susu Panas</td><td>RM 2.50</td></tr>
+      <tr><td>Milo Ais</td><td>RM 3.50</td></tr>
+      <tr><td>Milo Panas</td><td>RM 3.00</td></tr>
+      <tr><td>Sirap Ais</td><td>RM 2.50</td></tr>
+      <tr><td>Sirap Panas</td><td>RM 2.00</td></tr>
+      <tr><td>Jus Oren</td><td>RM 3.00</td></tr>
+      <tr><td>Jus Epal</td><td>RM 3.00</td></tr>
+      <tr><td>Jus Tembikai</td><td>RM 3.00</td></tr>
+      <tr><td>Jus Anggur</td><td>RM 3.00</td></tr>
+    </table>
+  </section>
+
+  <section id="pencuci-mulut">
+    <h2>Menu Pencuci Mulut</h2>
+    <table>
+      <tr><th>Nama Pencuci Mulut</th><th>Harga</th></tr>
+      <tr><td>Kek Coklat</td><td>RM 3.00</td></tr>
+      <tr><td>Cendol</td><td>RM 5.00</td></tr>
+      <tr><td>ABC</td><td>RM 5.00</td></tr>
+      <tr><td>Puding Tutti Frutti</td><td>RM 2.00</td></tr>
+      <tr><td>Nutella Cheesetart</td><td>RM 5.00</td></tr>
+      <tr><td>Jelly Cup Rainbow</td><td>RM 1.50</td></tr>
+    </table>
+  </section>
+
+  <section id="tempahan">
+    <h2>Buat Tempahan</h2>
+    <form id="borangTempahan">
+
+      <label for="nama">Nama:</label>
+      <input type="text" id="nama" placeholder="Masukkan nama anda" required>
+
+      <label for="telefon">Nombor Telefon:</label>
+      <input type="tel" id="telefon" placeholder="Contoh: 0123456789" required>
+
+      <label for="alamat">Alamat Pelanggan:</label>
+      <textarea id="alamat" rows="3" placeholder="Masukkan alamat penuh penghantaran" required></textarea>
+
+      <div class="kategori">Makanan: <span class="pandu">(pilih menu, kotak baru akan muncul)</span></div>
+      <div id="senarai-makanan"></div>
+
+      <div class="kategori">Minuman:</div>
+      <div id="senarai-minuman"></div>
+
+      <div class="kategori">Pencuci Mulut:</div>
+      <div id="senarai-pencuci"></div>
+
+      <div class="jumlah">
+        Jumlah Harga:
+        <p id="jumlah">RM 0.00</p>
+      </div>
+
+      <!-- KAEDAH PEMBAYARAN -->
+      <div class="kategori">Kaedah Pembayaran: <span class="pandu">(wajib pilih)</span></div>
+
+      <label class="kad-bayar">
+        <input type="radio" name="bayaran" value="COD" required>
+        <span><strong>COD</strong> - bayar tunai semasa terima pesanan</span>
+      </label>
+
+      <label class="kad-bayar">
+        <input type="radio" name="bayaran" value="QR">
+        <span><strong>QR</strong> - bayar melalui imbasan QR / pindahan bank</span>
+      </label>
+
+      <div class="panel-qr" id="panelQR" hidden>
+        <div>Imbas kod QR dan bayar tepat:</div>
+        <p class="qr-jumlah" id="qrJumlah">RM 0.00</p>
+
+        <img class="qr" id="gambarQR" src="qr.png" alt="Kod QR pembayaran ZatNode Restaurant">
+        <p class="qr-hilang" id="qrHilang" hidden>Gambar QR belum diletakkan. Pemilik kedai: letak fail <strong>qr.png</strong> dalam folder public.</p>
+
+        <label for="bukti">Muat naik bukti pembayaran (screenshot resit pindahan):</label>
+        <input type="file" id="bukti" accept="image/*">
+        <img class="preview-bukti" id="previewBukti" alt="Pratonton bukti pembayaran" hidden>
+        <p class="nota">Selepas WhatsApp dibuka, lampirkan juga screenshot yang sama dalam chat untuk pengesahan.</p>
+      </div>
+
+      <button type="submit" id="butangHantar">Hantar Pesanan Melalui WhatsApp</button>
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <p>Waktu operasi: 10:00 AM - 10:00 PM</p>
+  <p>Setiap hari</p>
+  <p>Alamat: Online</p>
+  <p>&copy; 2026 ZatNode Restaurant. All rights reserved.</p>
+</footer>
+
+<script>
+// Nombor WhatsApp owner (kod negara 60, tanpa + atau sengkang)
+var nomborOwner = "601114502105";
+
+// Menu dan harga. Tambah menu baru di sini.
+var menu = {
+  makanan: { nama: "Makanan",       item: { "Burger Daging": 5.5, "Burger Daging Double": 6.5, "Burger Daging Special": 6.5, "Burger Daging Double Special": 8.5, "Burger Ayam": 5, "Burger Ayam Double": 6, "Burger Ayam Special": 6, "Burger Ayam Double Special": 8, "Burger Ayam Crispy": 6, "Burger Ayam Grill": 6, "Chicken Wrap": 6, "Nasi Lemak Kosong": 2, "Nasi Lemak Telur Mata": 3.5, "Nasi Lemak Ayam Goreng": 5, "Nasi Ayam": 7, "Ayam Goreng": 3, "Ikan Goreng": 2, "Ayam Bakar": 5, "Ikan Bakar": 6, "Nasi Putih": 1  } },
+  minuman: { nama: "Minuman",       item: { "Mineral Water": 1, "Teh O Ais": 2.5, "Teh O Panas": 2, "Kopi O Ais": 2.5, "Kopi O Panas": 2, "Teh Susu Ais": 3, "Teh Susu Panas": 2.5, "Kopi Susu Ais": 3, "Kopi Susu Panas": 2.5,"Milo Ais": 3.5, "Milo Panas": 3, "Sirap Ais": 2.5, "Sirap Panas": 2, "Jus Oren": 3, "Jus Epal": 3, "Jus Tembikai": 3, "Jus Anggur": 3 } },
+  pencuci: { nama: "Pencuci mulut", item: { "Kek Coklat": 3, "Cendol": 5, "ABC": 5, "Puding Tutti Frutti": 2, "Nutella Cheesetart": 5, "Jelly Cup Rainbow": 1.5 } }
+};
+
+var MAKS_QTY = 99;
+
+function ambilQty(input) {
+  var n = parseInt(input.value, 10);
+  if (isNaN(n) || n < 1) n = 1;
+  if (n > MAKS_QTY) n = MAKS_QTY;
+  return n;
+}
+
+// ===== BARIS PESANAN =====
+function buatBaris(kat) {
+  var bekas = document.getElementById("senarai-" + kat);
+  var baris = document.createElement("div");
+  baris.className = "baris";
+
+  var pilih = document.createElement("select");
+  pilih.setAttribute("aria-label", menu[kat].nama);
+  pilih.add(new Option("-- Pilih " + menu[kat].nama.toLowerCase() + " --", ""));
+  Object.keys(menu[kat].item).forEach(function (nama) {
+    pilih.add(new Option(nama + " - RM " + menu[kat].item[nama].toFixed(2), nama));
+  });
+
+  var qty = document.createElement("input");
+  qty.type = "number";
+  qty.min = 1;
+  qty.max = MAKS_QTY;
+  qty.value = 1;
+  qty.disabled = true;
+  qty.setAttribute("aria-label", "Kuantiti");
+
+  var buang = document.createElement("button");
+  buang.type = "button";
+  buang.textContent = "\u00D7";
+  buang.setAttribute("aria-label", "Buang menu ini");
+  buang.hidden = true;
+
+  pilih.addEventListener("change", function () {
+    var adaPilihan = pilih.value !== "";
+    qty.disabled = !adaPilihan;
+    buang.hidden = !adaPilihan;
+
+    if (adaPilihan && baris === bekas.lastElementChild) {
+      buatBaris(kat);
+    } else if (!adaPilihan && baris !== bekas.lastElementChild) {
+      bekas.removeChild(baris);
+    }
+    kiraJumlah();
+  });
+
+  qty.addEventListener("input", kiraJumlah);
+  qty.addEventListener("change", function () {
+    qty.value = ambilQty(qty);
+    kiraJumlah();
+  });
+
+  buang.addEventListener("click", function () {
+    bekas.removeChild(baris);
+    kiraJumlah();
+  });
+
+  baris.appendChild(pilih);
+  baris.appendChild(qty);
+  baris.appendChild(buang);
+  bekas.appendChild(baris);
+}
+
+function dapatkanItem() {
+  var senarai = [];
+  Object.keys(menu).forEach(function (kat) {
+    var baris = document.querySelectorAll("#senarai-" + kat + " .baris");
+    baris.forEach(function (b) {
+      var nama = b.querySelector("select").value;
+      if (!nama) return;
+      var qty = ambilQty(b.querySelector("input"));
+      var harga = menu[kat].item[nama];
+      senarai.push({ kategori: kat, nama: nama, qty: qty, harga: harga, jumlah: harga * qty });
+    });
+  });
+  return senarai;
+}
+
+function kiraJumlah() {
+  var total = 0;
+  dapatkanItem().forEach(function (i) { total += i.jumlah; });
+  var teksJumlah = "RM " + total.toFixed(2);
+  document.getElementById("jumlah").textContent = teksJumlah;
+  document.getElementById("qrJumlah").textContent = teksJumlah;
+  return total;
+}
+
+Object.keys(menu).forEach(buatBaris);
+kiraJumlah();
+
+
+// ===== PEMBAYARAN =====
+var buktiData = null;       // gambar bukti (sudah dimampatkan)
+var sedangMampat = false;
+
+var panelQR = document.getElementById("panelQR");
+var inputBukti = document.getElementById("bukti");
+var previewBukti = document.getElementById("previewBukti");
+var gambarQR = document.getElementById("gambarQR");
+
+function kaedahDipilih() {
+  var p = document.querySelector('input[name="bayaran"]:checked');
+  return p ? p.value : null;
+}
+
+function kemasBayaran() {
+  var qr = kaedahDipilih() === "QR";
+  panelQR.hidden = !qr;
+  inputBukti.required = qr;   // wajib muat naik bukti hanya jika pilih QR
+}
+
+document.querySelectorAll('input[name="bayaran"]').forEach(function (r) {
+  r.addEventListener("change", kemasBayaran);
+});
+
+// Jika gambar QR tak jumpa, papar peringatan
+function qrHilang() {
+  gambarQR.hidden = true;
+  document.getElementById("qrHilang").hidden = false;
+}
+gambarQR.addEventListener("error", qrHilang);
+if (gambarQR.complete && gambarQR.naturalWidth === 0) qrHilang();
+
+// Kecilkan gambar supaya ringan untuk dihantar dan disimpan
+function mampatGambar(fail, selesai) {
+  var baca = new FileReader();
+  baca.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var maks = 1400;
+      var skala = Math.min(1, maks / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * skala);
+      c.height = Math.round(img.height * skala);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      selesai(c.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = function () { selesai(null); };
+    img.src = baca.result;
+  };
+  baca.onerror = function () { selesai(null); };
+  baca.readAsDataURL(fail);
+}
+
+inputBukti.addEventListener("change", function () {
+  buktiData = null;
+  previewBukti.hidden = true;
+
+  var fail = inputBukti.files[0];
+  if (!fail) return;
+
+  if (fail.type.indexOf("image/") !== 0) {
+    alert("Sila pilih fail gambar (JPG atau PNG).");
+    inputBukti.value = "";
+    return;
+  }
+  if (fail.size > 15 * 1024 * 1024) {
+    alert("Gambar terlalu besar. Pilih gambar bawah 15 MB.");
+    inputBukti.value = "";
+    return;
+  }
+
+  sedangMampat = true;
+  mampatGambar(fail, function (data) {
+    sedangMampat = false;
+    if (!data) {
+      alert("Gambar tak dapat dibaca. Cuba gambar lain.");
+      inputBukti.value = "";
+      return;
+    }
+    buktiData = data;
+    previewBukti.src = data;
+    previewBukti.hidden = false;
+  });
+});
+
+
+// ===== HANTAR TEMPAHAN =====
+document.getElementById("borangTempahan").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  var nama = document.getElementById("nama").value.trim();
+  var telefon = document.getElementById("telefon").value.trim();
+  var alamat = document.getElementById("alamat").value.trim();
+
+  if (!nama || !telefon || !alamat) {
+    alert("Sila lengkapkan semua maklumat pelanggan!");
+    return;
+  }
+
+  var items = dapatkanItem();
+  if (items.length === 0) {
+    alert("Sila pilih sekurang-kurangnya satu menu!");
+    return;
+  }
+
+  var bayaran = kaedahDipilih();
+  if (!bayaran) {
+    alert("Sila pilih kaedah pembayaran!");
+    return;
+  }
+
+  if (bayaran === "QR") {
+    if (sedangMampat) {
+      alert("Bukti pembayaran sedang diproses. Cuba sekali lagi sebentar lagi.");
+      return;
+    }
+    if (!buktiData) {
+      alert("Sila muat naik bukti pembayaran untuk bayaran QR!");
+      return;
+    }
+  }
+
+  var total = kiraJumlah();
+  var noTempahan = "ZN-" + String(Date.now()).slice(-6);
+  var teksBayaran = bayaran === "COD"
+    ? "COD (bayar tunai semasa terima pesanan)"
+    : "QR / pindahan bank (bukti pembayaran akan dilampirkan dalam chat ini)";
+
+  var barisItem = items.map(function (i, n) {
+    return (n + 1) + ". " + i.nama + " x" + i.qty + " = RM " + i.jumlah.toFixed(2);
+  }).join("\n");
+
+  var mesej =
+    "🍰 *TEMPAHAN ZATNODE RESTAURANT* 🍰\n\n" +
+    "No. Tempahan: " + noTempahan + "\n\n" +
+    "👤 *MAKLUMAT PELANGGAN*\n" +
+    "Nama: " + nama + "\n" +
+    "Telefon: " + telefon + "\n" +
+    "Alamat: " + alamat + "\n\n" +
+    "🍔 *BUTIRAN TEMPAHAN*\n" +
+    barisItem + "\n\n" +
+    "💰 *JUMLAH HARGA*\n" +
+    "RM " + total.toFixed(2) + "\n\n" +
+    "💳 *KAEDAH PEMBAYARAN*\n" +
+    teksBayaran + "\n\n" +
+    "Terima kasih kerana memilih ZatNode Restaurant!";
+
+  // 1. Simpan data resit
+  var dataResit = {
+    noTempahan: noTempahan,
+    masa: new Date().toLocaleString("ms-MY"),
+    nama: nama,
+    telefon: telefon,
+    alamat: alamat,
+    items: items,
+    total: total,
+    bayaran: bayaran
+  };
+  if (bayaran === "QR") dataResit.bukti = buktiData;
+
+  try {
+    localStorage.setItem("resitZatNode", JSON.stringify(dataResit));
+  } catch (err) {
+    try {
+      delete dataResit.bukti;   // jika storan penuh, simpan tanpa gambar
+      localStorage.setItem("resitZatNode", JSON.stringify(dataResit));
+    } catch (err2) {}
+  }
+
+  // 2. Buka WhatsApp (mesti terus selepas klik, supaya tak disekat)
+  window.open("https://wa.me/" + nomborOwner + "?text=" + encodeURIComponent(mesej), "_blank");
+
+  // 3. Hantar ke server, kemudian pergi ke halaman resit
+  var butang = document.getElementById("butangHantar");
+  butang.disabled = true;
+  butang.textContent = "Menghantar...";
+
+  var sudahPergi = false;
+  function pergiResit() {
+    if (sudahPergi) return;
+    sudahPergi = true;
+    window.location.href = "resit.html";
+  }
+  setTimeout(pergiResit, 5000);   // jangan tunggu server lebih 5 saat
+
+  var muatan = {
+    noTempahan: noTempahan,
+    nama: nama,
+    telefon: telefon,
+    alamat: alamat,
+    bayaran: bayaran,
+    items: items.map(function (i) { return { nama: i.nama, qty: i.qty }; })
+  };
+  if (bayaran === "QR") muatan.bukti = buktiData;
+
+  try {
+    fetch("/tempah", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(muatan)
+    }).then(pergiResit, pergiResit);
+  } catch (err) {
+    pergiResit();
+  }
+});
+</script>
+
+</body>
+</html>

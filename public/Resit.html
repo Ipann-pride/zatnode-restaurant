@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resit Tempahan - ZatNode Restaurant</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: Arial, sans-serif; margin: 0; background: #FFF0F5; color: #704653; }
+header { background: #F8BBD0; color: #80465A; text-align: center; padding: 20px 15px; }
+header h1 { margin: 0; }
+main { max-width: 650px; margin: auto; padding: 20px; }
+.resit { background: white; padding: 25px; border-radius: 12px; border: 2px dashed #E8A9C1; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+.resit h2 { color: #D98BAA; text-align: center; margin-top: 0; }
+.resit h3 { color: #80465A; margin: 22px 0 8px; }
+.tengah { text-align: center; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #F3C4D5; padding: 10px; text-align: left; }
+th { background: #F8BBD0; color: #80465A; }
+tr:nth-child(even) { background: #FFF5F8; }
+.kanan { text-align: right; }
+.jumlah { background: #FFF0F5; padding: 15px; margin-top: 20px; border-radius: 8px; font-size: 20px; font-weight: bold; color: #C45B85; text-align: center; }
+.jumlah p { margin: 8px 0 0; }
+.bukti { display: block; margin: 10px auto 0; max-width: 220px; max-height: 280px; border-radius: 8px; border: 1px solid #F3C4D5; }
+.butang { display: block; width: 100%; background: #EFA9C2; color: white; border: none; padding: 14px; margin-top: 15px; border-radius: 7px; font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; }
+.butang:hover { background: #D98BAA; }
+.kosong { text-align: center; }
+@media print {
+  header, .butang { display: none !important; }
+  body { background: white; }
+  .resit { box-shadow: none; border: 1px solid #999; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ZatNode Restaurant</h1>
+</header>
+
+<main>
+
+  <div class="resit" id="resit" hidden>
+    <h2>Resit Tempahan</h2>
+    <p class="tengah">
+      No. Tempahan: <strong id="resitNo"></strong><br>
+      <span id="resitMasa"></span>
+    </p>
+
+    <h3>Maklumat Pelanggan</h3>
+    <table>
+      <tr><td>Nama</td><td id="resitNama"></td></tr>
+      <tr><td>Telefon</td><td id="resitTelefon"></td></tr>
+      <tr><td>Alamat</td><td id="resitAlamat"></td></tr>
+    </table>
+
+    <h3>Butiran Pesanan</h3>
+    <table>
+      <thead>
+        <tr><th>Menu</th><th class="kanan">Kuantiti</th><th class="kanan">Harga</th><th class="kanan">Jumlah</th></tr>
+      </thead>
+      <tbody id="senaraiItem"></tbody>
+    </table>
+
+    <div class="jumlah">
+      Jumlah Bayaran:
+      <p id="resitJumlah"></p>
+    </div>
+
+    <h3>Pembayaran</h3>
+    <table>
+      <tr><td>Kaedah</td><td id="resitBayaran"></td></tr>
+    </table>
+    <div id="blokBukti" hidden>
+      <p class="tengah">Bukti pembayaran:</p>
+      <img class="bukti" id="resitBukti" alt="Bukti pembayaran">
+    </div>
+
+    <p class="tengah" id="resitNota"></p>
+    <p class="tengah">Terima kasih kerana memilih ZatNode Restaurant!</p>
+
+    <button class="butang" id="butangCetak" type="button">Cetak Resit</button>
+    <a class="butang" href="menu-baru.html">Kembali ke Menu</a>
+  </div>
+
+  <div class="resit kosong" id="tiadaResit" hidden>
+    <h2>Tiada resit</h2>
+    <p>Belum ada tempahan dibuat. Sila buat tempahan dahulu.</p>
+    <a class="butang" href="menu-baru.html">Pergi ke Menu</a>
+  </div>
+
+</main>
+
+<script>
+function teks(id, nilai) {
+  document.getElementById(id).textContent = nilai;
+}
+
+function sel(kandungan, kelas) {
+  var td = document.createElement("td");
+  td.textContent = kandungan;
+  if (kelas) td.className = kelas;
+  return td;
+}
+
+var d = null;
+try {
+  d = JSON.parse(localStorage.getItem("resitZatNode"));
+} catch (err) {}
+
+if (d && d.items && d.items.length) {
+  teks("resitNo", d.noTempahan);
+  teks("resitMasa", d.masa);
+  teks("resitNama", d.nama);
+  teks("resitTelefon", d.telefon);
+  teks("resitAlamat", d.alamat);
+
+  var badan = document.getElementById("senaraiItem");
+  d.items.forEach(function (i) {
+    var tr = document.createElement("tr");
+    tr.appendChild(sel(i.nama));
+    tr.appendChild(sel(i.qty, "kanan"));
+    tr.appendChild(sel("RM " + Number(i.harga).toFixed(2), "kanan"));
+    tr.appendChild(sel("RM " + Number(i.jumlah).toFixed(2), "kanan"));
+    badan.appendChild(tr);
+  });
+
+  var jumlah = "RM " + Number(d.total).toFixed(2);
+  teks("resitJumlah", jumlah);
+
+  if (d.bayaran === "QR") {
+    teks("resitBayaran", "QR / pindahan bank");
+    teks("resitNota", "Sila lampirkan screenshot bukti pembayaran dalam chat WhatsApp untuk pengesahan.");
+    if (d.bukti && String(d.bukti).indexOf("data:image/jpeg;base64,") === 0) {
+      document.getElementById("resitBukti").src = d.bukti;
+      document.getElementById("blokBukti").hidden = false;
+    }
+  } else if (d.bayaran === "COD") {
+    teks("resitBayaran", "COD (bayar tunai semasa terima pesanan)");
+    teks("resitNota", "Sila sediakan bayaran tunai sebanyak " + jumlah + " semasa pesanan sampai.");
+  } else {
+    teks("resitBayaran", "-");
+    teks("resitNota", "Sila hantar mesej WhatsApp yang telah dibuka untuk mengesahkan tempahan.");
+  }
+
+  document.getElementById("resit").hidden = false;
+} else {
+  document.getElementById("tiadaResit").hidden = false;
+}
+
+document.getElementById("butangCetak").addEventListener("click", function () {
+  window.print();
+});
+</script>
+
+</body>
+</html>
