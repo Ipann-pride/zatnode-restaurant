@@ -25,6 +25,12 @@ tr:nth-child(even) { background: #FFF5F8; }
 .bukti { display: block; margin: 10px auto 0; max-width: 220px; max-height: 280px; border-radius: 8px; border: 1px solid #F3C4D5; }
 .butang { display: block; width: 100%; background: #EFA9C2; color: white; border: none; padding: 14px; margin-top: 15px; border-radius: 7px; font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; }
 .butang:hover { background: #D98BAA; }
+.butang:disabled { opacity: 0.6; cursor: not-allowed; }
+.butang.utama { background: #25D366; font-weight: bold; font-size: 17px; }
+.butang.utama:hover { background: #1DA851; }
+.butang.sekunder { background: white; color: #C45B85; border: 1px solid #C45B85; }
+.butang.sekunder:hover { background: #FFF0F5; }
+.nota-kongsi { font-size: 13px; color: #a07a88; }
 .kosong { text-align: center; }
 @media print {
   header, .butang { display: none !important; }
@@ -79,6 +85,10 @@ tr:nth-child(even) { background: #FFF5F8; }
 
     <p class="tengah" id="resitNota"></p>
     <p class="tengah">Terima kasih kerana memilih ZatNode Restaurant!</p>
+
+    <button class="butang utama" id="butangKongsi" type="button" disabled>Hantar Gambar Resit ke WhatsApp</button>
+    <button class="butang sekunder" id="butangSimpanResit" type="button" disabled>Simpan Gambar Resit</button>
+    <p class="tengah nota-kongsi" id="notaKongsi">Menyediakan gambar resit...</p>
 
     <button class="butang" id="butangCetak" type="button">Cetak Resit</button>
     <a class="butang" href="menu-baru.html">Kembali ke Menu</a>
@@ -152,6 +162,256 @@ if (d && d.items && d.items.length) {
 document.getElementById("butangCetak").addEventListener("click", function () {
   window.print();
 });
+
+// ===== GAMBAR RESIT + KONGSI KE WHATSAPP =====
+// Nombor WhatsApp pemilik kedai (kod negara 60, tanpa + atau sengkang)
+var nomborOwner = "601114502105";
+
+var failResit = null;     // gambar resit (PNG)
+var failBukti = null;     // gambar bukti pembayaran (jika bayar QR)
+
+function adalahTelefon() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+// Pecahkan teks panjang kepada beberapa baris
+function bungkus(g, teksIn, lebarMaks) {
+  var perkataan = String(teksIn).split(/\s+/);
+  var baris = [];
+  var semasa = "";
+  perkataan.forEach(function (p) {
+    var cuba = semasa ? semasa + " " + p : p;
+    if (g.measureText(cuba).width <= lebarMaks) {
+      semasa = cuba;
+      return;
+    }
+    if (semasa) baris.push(semasa);
+    while (g.measureText(p).width > lebarMaks && p.length > 1) {   // perkataan terlalu panjang
+      var n = p.length;
+      while (n > 1 && g.measureText(p.slice(0, n)).width > lebarMaks) n--;
+      baris.push(p.slice(0, n));
+      p = p.slice(n);
+    }
+    semasa = p;
+  });
+  if (semasa) baris.push(semasa);
+  return baris.length ? baris : [""];
+}
+
+// Lukis resit sebagai gambar
+function lukisResit(d) {
+  var W = 800, P = 40, TINGGI_MAKS = 6000;
+  var c = document.createElement("canvas");
+  c.width = W;
+  c.height = TINGGI_MAKS;
+  var g = c.getContext("2d");
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, W, TINGGI_MAKS);
+
+  // Tajuk
+  g.fillStyle = "#F8BBD0";
+  g.fillRect(0, 0, W, 120);
+  g.fillStyle = "#80465A";
+  g.textAlign = "center";
+  g.font = "bold 38px Arial, sans-serif";
+  g.fillText("ZatNode Restaurant", W / 2, 56);
+  g.font = "24px Arial, sans-serif";
+  g.fillText("Resit Tempahan", W / 2, 94);
+
+  var y = 164;
+  g.fillStyle = "#704653";
+  g.font = "bold 24px Arial, sans-serif";
+  g.fillText("No. Tempahan: " + d.noTempahan, W / 2, y);
+  y += 32;
+  g.font = "20px Arial, sans-serif";
+  g.fillText(d.masa || "", W / 2, y);
+  y += 46;
+
+  function tajuk(t) {
+    g.textAlign = "left";
+    g.fillStyle = "#C45B85";
+    g.font = "bold 24px Arial, sans-serif";
+    g.fillText(t, P, y);
+    y += 12;
+    g.fillStyle = "#F3C4D5";
+    g.fillRect(P, y, W - 2 * P, 2);
+    y += 32;
+  }
+
+  function pasangan(label, nilai) {
+    g.textAlign = "left";
+    g.font = "bold 20px Arial, sans-serif";
+    g.fillStyle = "#80465A";
+    g.fillText(label, P, y);
+    g.font = "20px Arial, sans-serif";
+    g.fillStyle = "#704653";
+    bungkus(g, nilai, W - 2 * P - 160).forEach(function (b) {
+      g.fillText(b, P + 160, y);
+      y += 28;
+    });
+    y += 6;
+  }
+
+  // Maklumat pelanggan
+  tajuk("Maklumat Pelanggan");
+  pasangan("Nama", d.nama);
+  pasangan("Telefon", d.telefon);
+  pasangan("Alamat", d.alamat);
+  y += 14;
+
+  // Butiran pesanan
+  tajuk("Butiran Pesanan");
+  var xQty = W - P - 260, xHarga = W - P - 130, xJumlah = W - P;
+  var lebarMenu = xQty - P - 50;
+  g.font = "bold 18px Arial, sans-serif";
+  g.fillStyle = "#80465A";
+  g.textAlign = "left";
+  g.fillText("Menu", P, y);
+  g.textAlign = "right";
+  g.fillText("Qty", xQty, y);
+  g.fillText("Harga (RM)", xHarga, y);
+  g.fillText("Jumlah (RM)", xJumlah, y);
+  y += 14;
+  g.fillStyle = "#F3C4D5";
+  g.fillRect(P, y, W - 2 * P, 2);
+  y += 30;
+
+  d.items.forEach(function (i) {
+    g.font = "20px Arial, sans-serif";
+    g.fillStyle = "#704653";
+    var baris = bungkus(g, i.nama, lebarMenu);
+    g.textAlign = "left";
+    g.fillText(baris[0], P, y);
+    g.textAlign = "right";
+    g.fillText(String(i.qty), xQty, y);
+    g.fillText(Number(i.harga).toFixed(2), xHarga, y);
+    g.fillText(Number(i.jumlah).toFixed(2), xJumlah, y);
+    for (var k = 1; k < baris.length; k++) {
+      y += 26;
+      g.textAlign = "left";
+      g.fillText(baris[k], P, y);
+    }
+    y += 14;
+    g.fillStyle = "#F8E3EC";
+    g.fillRect(P, y, W - 2 * P, 1);
+    y += 28;
+  });
+
+  // Jumlah
+  y += 6;
+  g.fillStyle = "#FFF0F5";
+  g.fillRect(P, y, W - 2 * P, 104);
+  g.textAlign = "center";
+  g.fillStyle = "#C45B85";
+  g.font = "bold 22px Arial, sans-serif";
+  g.fillText("Jumlah Bayaran", W / 2, y + 38);
+  g.font = "bold 40px Arial, sans-serif";
+  g.fillText("RM " + Number(d.total).toFixed(2), W / 2, y + 86);
+  y += 104 + 44;
+
+  // Pembayaran
+  tajuk("Pembayaran");
+  if (d.bayaran === "QR") {
+    pasangan("Kaedah", "QR / pindahan bank");
+    pasangan("Bukti", d.bukti ? "Gambar bukti pembayaran dilampirkan" : "Sila lampirkan screenshot bukti pembayaran");
+  } else if (d.bayaran === "COD") {
+    pasangan("Kaedah", "COD (bayar tunai semasa terima pesanan)");
+    pasangan("Nota", "Sediakan tunai RM " + Number(d.total).toFixed(2));
+  } else {
+    pasangan("Kaedah", "-");
+  }
+
+  y += 24;
+  g.textAlign = "center";
+  g.fillStyle = "#80465A";
+  g.font = "20px Arial, sans-serif";
+  g.fillText("Terima kasih kerana memilih ZatNode Restaurant!", W / 2, y);
+  y += 50;
+
+  // Potong mengikut tinggi sebenar
+  var akhir = document.createElement("canvas");
+  akhir.width = W;
+  akhir.height = Math.min(y, TINGGI_MAKS);
+  akhir.getContext("2d").drawImage(c, 0, 0);
+  return akhir;
+}
+
+function dataURLkeFail(dataUrl, nama) {
+  var bahagian = dataUrl.split(",");
+  var jenis = bahagian[0].match(/:(.*?);/)[1];
+  var bin = atob(bahagian[1]);
+  var bait = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bait[i] = bin.charCodeAt(i);
+  return new File([bait], nama, { type: jenis });
+}
+
+function muatTurun(fail) {
+  var url = URL.createObjectURL(fail);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = fail.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+}
+
+// Hantar gambar resit (dan bukti jika ada) melalui menu kongsi telefon
+function kongsiResit() {
+  if (!failResit) return;
+  var teksKongsi = "Resit tempahan " + d.noTempahan + " - ZatNode Restaurant (RM " + Number(d.total).toFixed(2) + ")";
+
+  if (adalahTelefon() && navigator.canShare && navigator.share) {
+    var pilihan = failBukti ? [[failResit, failBukti], [failResit]] : [[failResit]];
+    for (var i = 0; i < pilihan.length; i++) {
+      if (navigator.canShare({ files: pilihan[i] })) {
+        navigator.share({ files: pilihan[i], text: teksKongsi }).catch(function () {});
+        return;
+      }
+    }
+  }
+
+  // Tiada menu kongsi (contohnya komputer): simpan gambar dan buka chat pemilik kedai
+  muatTurun(failResit);
+  window.open("https://wa.me/" + nomborOwner, "_blank");
+  teks("notaKongsi", "Gambar resit disimpan. Lampirkan gambar tu dalam chat WhatsApp yang dibuka.");
+}
+
+function sediakanGambarResit() {
+  var butangKongsi = document.getElementById("butangKongsi");
+  var butangSimpan = document.getElementById("butangSimpanResit");
+
+  try {
+    var canvas = lukisResit(d);
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        teks("notaKongsi", "Gambar resit tak dapat dijana. Guna butang Cetak Resit.");
+        return;
+      }
+      failResit = new File([blob], "resit-" + d.noTempahan + ".png", { type: "image/png" });
+
+      if (d.bayaran === "QR" && d.bukti && String(d.bukti).indexOf("data:image/jpeg;base64,") === 0) {
+        try { failBukti = dataURLkeFail(d.bukti, "bukti-" + d.noTempahan + ".jpg"); } catch (err) {}
+      }
+
+      butangKongsi.disabled = false;
+      butangSimpan.disabled = false;
+      teks("notaKongsi", adalahTelefon()
+        ? "Tekan butang hijau, pilih WhatsApp, kemudian pilih chat pemilik kedai."
+        : "Di komputer, gambar disimpan dan chat WhatsApp pemilik dibuka. Lampirkan gambar dalam chat.");
+    }, "image/png");
+  } catch (err) {
+    teks("notaKongsi", "Gambar resit tak dapat dijana. Guna butang Cetak Resit.");
+  }
+}
+
+if (d && d.items && d.items.length) {
+  document.getElementById("butangKongsi").addEventListener("click", kongsiResit);
+  document.getElementById("butangSimpanResit").addEventListener("click", function () {
+    if (failResit) muatTurun(failResit);
+  });
+  sediakanGambarResit();
+}
 </script>
 
 </body>
