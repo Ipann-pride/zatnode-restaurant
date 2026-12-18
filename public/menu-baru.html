@@ -53,6 +53,13 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .preview-bukti { display: block; margin: 12px auto 0; max-width: 180px; max-height: 220px; border-radius: 8px; border: 1px solid #F3C4D5; }
 .qr-hilang { color: #b3394f; font-size: 14px; }
 .nota { font-size: 13px; color: #a07a88; margin: 8px 0 0; }
+.aksi-bayar { margin-top: 14px; }
+.aksi-bayar button { margin-top: 10px; }
+.aksi-bayar .bayar { background: #C45B85; font-weight: bold; font-size: 17px; }
+.aksi-bayar .bayar:hover { background: #A94A70; }
+.aksi-bayar .sekunder { background: white; color: #C45B85; border: 1px solid #C45B85; }
+.aksi-bayar .sekunder:hover { background: #FFF0F5; }
+.langkah { text-align: left; font-size: 13px; color: #7d5a66; margin: 12px 0 0; padding-left: 20px; line-height: 1.6; }
 
 footer { background: #F4C2D7; color: #80465A; text-align: center; padding: 20px; }
 </style>
@@ -85,7 +92,7 @@ footer { background: #F4C2D7; color: #80465A; text-align: center; padding: 20px;
       <tr><td>Burger Ayam</td><td>RM 5.00</td></tr>
       <tr><td>Burger Ayam Double</td><td>RM 6.00</td></tr>
       <tr><td>Burger Ayam Special</td><td>RM 6.00</td></tr>
-      <tr><td>Burger Ayam Double special</td><td>RM 8.00</td></tr>
+      <tr><td>Burger Ayam Double Special</td><td>RM 8.00</td></tr>
       <tr><td>Burger Ayam Crispy</td><td>RM 6.00</td></tr>
       <tr><td>Burger Ayam Grill</td><td>RM 6.00</td></tr>
       <tr><td>Chicken Wrap</td><td>RM 6.00</td></tr>
@@ -183,8 +190,22 @@ footer { background: #F4C2D7; color: #80465A; text-align: center; padding: 20px;
         <div>Imbas kod QR dan bayar tepat:</div>
         <p class="qr-jumlah" id="qrJumlah">RM 0.00</p>
 
-        <img class="qr" id="gambarQR" src="qr.png" alt="Kod QR pembayaran ZatNode Restaurant">
-        <p class="qr-hilang" id="qrHilang" hidden>Gambar QR belum diletakkan. Pemilik kedai: letak fail <strong>qr.png</strong> dalam folder public.</p>
+        <img class="qr" id="qrDinamik" alt="Kod QR pembayaran dengan jumlah" hidden>
+        <img class="qr" id="gambarQR" src="qr.jpg" alt="Kod QR pembayaran ZatNode Restaurant">
+        <p class="nota" id="notaQR" hidden></p>
+        <p class="qr-hilang" id="qrHilang" hidden>Gambar QR belum diletakkan. Pemilik kedai: letak fail <strong>qr.jpg</strong> dalam folder public.</p>
+
+        <div class="aksi-bayar">
+          <button type="button" class="bayar" id="butangBayar">Bayar Sekarang (Buka TNG)</button>
+          <button type="button" class="sekunder" id="butangSimpanQR">Simpan Gambar QR</button>
+          <ol class="langkah">
+            <li>Tekan <strong>Simpan Gambar QR</strong>.</li>
+            <li>Tekan <strong>Bayar Sekarang</strong> untuk buka app TNG eWallet.</li>
+            <li>Dalam TNG, tekan <strong>Scan</strong> dan pilih gambar QR dari galeri.</li>
+            <li>Selepas bayar, muat naik bukti di bawah.</li>
+          </ol>
+          <p class="nota">Guna komputer? Imbas QR di skrin terus dengan app TNG di telefon.</p>
+        </div>
 
         <label for="bukti">Muat naik bukti pembayaran (screenshot resit pindahan):</label>
         <input type="file" id="bukti" accept="image/*">
@@ -205,15 +226,64 @@ footer { background: #F4C2D7; color: #80465A; text-align: center; padding: 20px;
   <p>&copy; 2026 ZatNode Restaurant. All rights reserved.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 // Nombor WhatsApp owner (kod negara 60, tanpa + atau sengkang)
 var nomborOwner = "601114502105";
 
 // Menu dan harga. Tambah menu baru di sini.
 var menu = {
-  makanan: { nama: "Makanan",       item: { "Burger Daging": 5.5, "Burger Daging Double": 6.5, "Burger Daging Special": 6.5, "Burger Daging Double Special": 8.5, "Burger Ayam": 5, "Burger Ayam Double": 6, "Burger Ayam Special": 6, "Burger Ayam Double Special": 8, "Burger Ayam Crispy": 6, "Burger Ayam Grill": 6, "Chicken Wrap": 6, "Nasi Lemak Kosong": 2, "Nasi Lemak Telur Mata": 3.5, "Nasi Lemak Ayam Goreng": 5, "Nasi Ayam": 7, "Ayam Goreng": 3, "Ikan Goreng": 2, "Ayam Bakar": 5, "Ikan Bakar": 6, "Nasi Putih": 1  } },
-  minuman: { nama: "Minuman",       item: { "Mineral Water": 1, "Teh O Ais": 2.5, "Teh O Panas": 2, "Kopi O Ais": 2.5, "Kopi O Panas": 2, "Teh Susu Ais": 3, "Teh Susu Panas": 2.5, "Kopi Susu Ais": 3, "Kopi Susu Panas": 2.5,"Milo Ais": 3.5, "Milo Panas": 3, "Sirap Ais": 2.5, "Sirap Panas": 2, "Jus Oren": 3, "Jus Epal": 3, "Jus Tembikai": 3, "Jus Anggur": 3 } },
-  pencuci: { nama: "Pencuci mulut", item: { "Kek Coklat": 3, "Cendol": 5, "ABC": 5, "Puding Tutti Frutti": 2, "Nutella Cheesetart": 5, "Jelly Cup Rainbow": 1.5, "Chewy Dubai": 8} }
+  makanan: { nama: "Makanan", item: {
+    "Burger Daging": 5.5,
+    "Burger Daging Double": 6.5,
+    "Burger Daging Special": 6.5,
+    "Burger Daging Double Special": 8.5,
+    "Burger Ayam": 5,
+    "Burger Ayam Double": 6,
+    "Burger Ayam Special": 6,
+    "Burger Ayam Double Special": 8,
+    "Burger Ayam Crispy": 6,
+    "Burger Ayam Grill": 6,
+    "Chicken Wrap": 6,
+    "Nasi Lemak Kosong": 2,
+    "Nasi Lemak Telur Mata": 3.5,
+    "Nasi Lemak Ayam Goreng": 5,
+    "Nasi Ayam": 7,
+    "Ayam Goreng": 3,
+    "Ikan Goreng": 2,
+    "Ayam Bakar": 5,
+    "Ikan Bakar": 6,
+    "Nasi Putih": 1
+  } },
+  minuman: { nama: "Minuman", item: {
+    "Mineral Water": 1,
+    "Teh O Ais": 2.5,
+    "Teh O Panas": 2,
+    "Kopi O Ais": 2.5,
+    "Kopi O Panas": 2,
+    "Teh Susu Ais": 3,
+    "Teh Susu Panas": 2.5,
+    "Kopi Susu Ais": 3,
+    "Kopi Susu Panas": 2.5,
+    "Milo Ais": 3.5,
+    "Milo Panas": 3,
+    "Sirap Ais": 2.5,
+    "Sirap Panas": 2,
+    "Jus Oren": 3,
+    "Jus Epal": 3,
+    "Jus Tembikai": 3,
+    "Jus Anggur": 3
+  } },
+  pencuci: { nama: "Pencuci mulut", item: {
+    "Kek Coklat": 3,
+    "Cendol": 5,
+    "ABC": 5,
+    "Puding Tutti Frutti": 2,
+    "Nutella Cheesetart": 5,
+    "Jelly Cup Rainbow": 1.5,
+    "Chewy Dubai": 8
+  } }
 };
 
 var MAKS_QTY = 99;
@@ -303,6 +373,7 @@ function kiraJumlah() {
   var teksJumlah = "RM " + total.toFixed(2);
   document.getElementById("jumlah").textContent = teksJumlah;
   document.getElementById("qrJumlah").textContent = teksJumlah;
+  kemasQR(total);
   return total;
 }
 
@@ -334,13 +405,294 @@ document.querySelectorAll('input[name="bayaran"]').forEach(function (r) {
   r.addEventListener("change", kemasBayaran);
 });
 
+// ===== QR DINAMIK =====
+// Baca QR kedai (qr.jpg / qr.jpeg / qr.png), letak jumlah dalam kandungannya
+// dan jana QR baru. Berfungsi untuk DuitNow QR / QR bank (format EMV).
+// Jika tidak sesuai, gambar QR biasa dipaparkan dan pelanggan taip jumlah sendiri.
+
+function crc16(teksIn) {
+  var crc = 0xFFFF;
+  for (var i = 0; i < teksIn.length; i++) {
+    crc ^= teksIn.charCodeAt(i) << 8;
+    for (var j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return ("0000" + crc.toString(16).toUpperCase()).slice(-4);
+}
+
+function bacaTLV(str) {
+  var hasil = [];
+  var i = 0;
+  while (i < str.length) {
+    if (i + 4 > str.length) return null;
+    var tag = str.substr(i, 2);
+    var len = parseInt(str.substr(i + 2, 2), 10);
+    if (isNaN(len) || i + 4 + len > str.length) return null;
+    hasil.push({ tag: tag, nilai: str.substr(i + 4, len) });
+    i += 4 + len;
+  }
+  return hasil;
+}
+
+function tulisTLV(senarai) {
+  return senarai.map(function (t) {
+    return t.tag + ("0" + t.nilai.length).slice(-2) + t.nilai;
+  }).join("");
+}
+
+function sahkanEMV(p) {
+  // Tag 00 (versi format) mesti wujud. Nilainya 01 atau 02 (QR TNG guna 02).
+  if (typeof p !== "string" || p.length < 20 || !/^0002\d\d/.test(p)) return false;
+  if (p.substr(p.length - 8, 4) !== "6304") return false;
+  if (crc16(p.slice(0, -4)) !== p.slice(-4).toUpperCase()) return false;
+  return bacaTLV(p) !== null;
+}
+
+// op (pilihan): tag01 = "11" tetap / "12" sekali guna, rujukan = teks rujukan tempahan,
+// versi = tukar tag 00. Jika jumlah tiada, tag 54 tidak ditambah.
+function binaQRDinamik(p, jumlah, op) {
+  op = op || {};
+  var tlv = bacaTLV(p.slice(0, -8));      // semua tag kecuali CRC (tag 63)
+  if (!tlv) return null;
+
+  var baru = [];
+  var ada62 = false;
+  tlv.forEach(function (t) {
+    if (t.tag === "54") return;                                   // buang jumlah lama
+    if (t.tag === "00" && op.versi) t = { tag: "00", nilai: op.versi };
+    if (t.tag === "01" && op.tag01) t = { tag: "01", nilai: op.tag01 };
+    if (t.tag === "62") {
+      ada62 = true;
+      if (op.rujukan) t = { tag: "62", nilai: letakRujukan(t.nilai, op.rujukan) };
+    }
+    baru.push(t);
+  });
+  if (op.rujukan && !ada62) baru.push({ tag: "62", nilai: letakRujukan("", op.rujukan) });
+  if (jumlah > 0) baru.push({ tag: "54", nilai: jumlah.toFixed(2) });
+
+  baru.sort(function (a, b) { return parseInt(a.tag, 10) - parseInt(b.tag, 10); });
+
+  var str = tulisTLV(baru) + "6304";
+  return str + crc16(str);
+}
+
+// Tambah sub-tag 05 (Reference Label) dalam tag 62, kekal tertib menaik
+function letakRujukan(nilai62, rujukan) {
+  var dalam = (nilai62 ? bacaTLV(nilai62) : []) || [];
+  dalam = dalam.filter(function (x) { return x.tag !== "05"; });
+  dalam.push({ tag: "05", nilai: rujukan });
+  dalam.sort(function (a, b) { return parseInt(a.tag, 10) - parseInt(b.tag, 10); });
+  return tulisTLV(dalam);
+}
+
+// ---- Tetapan QR dengan jumlah ----
+// guna: false = papar gambar QR biasa (pelanggan taip jumlah sendiri).
+// Tetapan D (sudah diuji dan diterima TNG): jumlah + rujukan, tag 01 = 11.
+var TETAPAN_QR = { guna: true, tag01: "11", rujukan: true, versi: null };
+
+// Nombor tempahan dijana sekali bila halaman dibuka (dipakai juga sebagai rujukan QR)
+var noTempahanSemasa = "ZN-" + String(Date.now()).slice(-6);
+
+function opsyenQR() {
+  return {
+    tag01: TETAPAN_QR.tag01,
+    versi: TETAPAN_QR.versi,
+    rujukan: TETAPAN_QR.rujukan ? noTempahanSemasa.replace("-", "") : null
+  };
+}
+
+// Lukis QR pada canvas dan pulangkan sebagai gambar PNG (data URL)
+function lukisQR(teksQR) {
+  var qr = qrcode(0, "M");
+  qr.addData(teksQR, "Byte");
+  qr.make();
+  var n = qr.getModuleCount();
+  var sel = 10;                    // piksel setiap modul
+  var margin = 4 * sel;            // ruang putih sekeliling (quiet zone)
+  var saiz = n * sel + 2 * margin;
+  var c = document.createElement("canvas");
+  c.width = saiz;
+  c.height = saiz;
+  var ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, saiz, saiz);
+  ctx.fillStyle = "#000000";
+  for (var r = 0; r < n; r++) {
+    for (var k = 0; k < n; k++) {
+      if (qr.isDark(r, k)) ctx.fillRect(margin + k * sel, margin + r * sel, sel, sel);
+    }
+  }
+  return c.toDataURL("image/png");
+}
+
+var qrPayload = null;   // kandungan QR kedai (jika sah)
+
+function kemasQR(total) {
+  var img = document.getElementById("qrDinamik");
+  var nota = document.getElementById("notaQR");
+  var statik = document.getElementById("gambarQR");
+
+  if (!qrPayload) {   // QR biasa: pelanggan taip jumlah sendiri dalam app
+    nota.hidden = !(total > 0);
+    nota.textContent = "Selepas imbas, taip jumlah RM " + total.toFixed(2) + " dalam app TNG.";
+    return;
+  }
+  nota.hidden = false;
+
+  if (!(total > 0)) {
+    img.hidden = true;
+    nota.textContent = "Pilih menu dahulu untuk menjana QR dengan jumlah.";
+    return;
+  }
+
+  try {
+    img.src = lukisQR(binaQRDinamik(qrPayload, total, opsyenQR()));
+    img.hidden = false;
+    statik.hidden = true;
+    nota.textContent = "Jumlah RM " + total.toFixed(2) + " sudah terisi dalam QR. Imbas dan terus bayar.";
+  } catch (err) {
+    qrPayload = null;                 // gagal jana, guna gambar biasa
+    img.hidden = true;
+    statik.hidden = false;
+    nota.hidden = true;
+  }
+}
+
+function nyahkodGambar(img) {
+  var asal = img.naturalWidth;
+  var saiz = [Math.min(asal, 1400), 800, 1200].filter(function (v, i, a) {
+    return a.indexOf(v) === i;
+  });
+
+  for (var k = 0; k < saiz.length; k++) {
+    var w = saiz[k];
+    var h = Math.round(img.naturalHeight * w / asal);
+    var c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = w < asal;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    var data = ctx.getImageData(0, 0, w, h);
+    var kod = jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
+    if (kod && kod.data) return kod.data;
+  }
+  return null;
+}
+
+function cubaBacaQR() {
+  if (!TETAPAN_QR.guna) return;       // dimatikan: guna gambar QR biasa
+  if (qrPayload) return;
+  if (typeof jsQR !== "function" || typeof qrcode !== "function") return;   // perpustakaan tak dimuatkan
+  if (!gambarQR.complete || gambarQR.naturalWidth === 0) return;
+  try {
+    var p = nyahkodGambar(gambarQR);
+    if (p && sahkanEMV(p)) {
+      qrPayload = p;
+      kemasQR(kiraJumlah());
+    }
+  } catch (err) {}
+}
+
 // Jika gambar QR tak jumpa, papar peringatan
 function qrHilang() {
   gambarQR.hidden = true;
   document.getElementById("qrHilang").hidden = false;
 }
-gambarQR.addEventListener("error", qrHilang);
-if (gambarQR.complete && gambarQR.naturalWidth === 0) qrHilang();
+var kandidatQR = ["qr.jpg", "qr.jpeg", "qr.png"];
+var indeksQR = 0;
+
+function cubaQRseterusnya() {
+  indeksQR++;
+  if (indeksQR < kandidatQR.length) {
+    gambarQR.src = kandidatQR[indeksQR];
+  } else {
+    qrHilang();
+  }
+}
+
+gambarQR.addEventListener("error", cubaQRseterusnya);
+if (gambarQR.complete && gambarQR.naturalWidth === 0) cubaQRseterusnya();
+
+gambarQR.addEventListener("load", cubaBacaQR);
+cubaBacaQR();
+
+// ===== BAYAR SEKARANG / SIMPAN QR =====
+var URL_PLAY = "https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet";
+var URL_APPSTORE = "https://apps.apple.com/my/app/touch-n-go-ewallet/id1344696702";
+
+function adalahTelefon() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function bukaTNG() {
+  if (!(kiraJumlah() > 0)) {
+    alert("Pilih menu dahulu sebelum bayar.");
+    return;
+  }
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) {
+    // Cuba buka app TNG. Jika tak jumpa, pergi ke halaman Play Store.
+    window.location.href = "intent://#Intent;package=my.com.tngdigital.ewallet;" +
+      "S.browser_fallback_url=" + encodeURIComponent(URL_PLAY) + ";end";
+  } else if (/iPhone|iPad|iPod/i.test(ua)) {
+    // iPhone tiada pautan terus: buka halaman App Store (ada butang "Open" jika sudah dipasang)
+    window.open(URL_APPSTORE, "_blank");
+  } else {
+    alert("Buka app TNG eWallet di telefon kau, tekan Scan, dan imbas QR di skrin ini.");
+  }
+}
+
+function dataURLkeFail(dataUrl, nama) {
+  var bahagian = dataUrl.split(",");
+  var jenis = bahagian[0].match(/:(.*?);/)[1];
+  var bin = atob(bahagian[1]);
+  var bait = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bait[i] = bin.charCodeAt(i);
+  return new File([bait], nama, { type: jenis });
+}
+
+function muatTurun(url, nama) {
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function simpanQR() {
+  var dinamik = document.getElementById("qrDinamik");
+
+  if (!dinamik.hidden && dinamik.src.indexOf("data:image/png") === 0) {
+    var fail = dataURLkeFail(dinamik.src, "qr-bayaran-zatnode.png");
+
+    // Telefon: buka menu kongsi (ada pilihan Simpan Imej / Save to Photos)
+    if (adalahTelefon() && navigator.canShare && navigator.canShare({ files: [fail] })) {
+      navigator.share({ files: [fail], title: "QR pembayaran ZatNode" }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(fail);
+    muatTurun(url, fail.name);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    return;
+  }
+
+  // Tiada QR dengan jumlah: simpan gambar QR biasa
+  if (!gambarQR.hidden && gambarQR.src) {
+    muatTurun(gambarQR.src, "qr-zatnode");
+    return;
+  }
+  alert("QR belum sedia. Pilih menu dahulu.");
+}
+
+document.getElementById("butangBayar").addEventListener("click", bukaTNG);
+document.getElementById("butangSimpanQR").addEventListener("click", simpanQR);
+
 
 // Kecilkan gambar supaya ringan untuk dihantar dan disimpan
 function mampatGambar(fail, selesai) {
@@ -436,29 +788,42 @@ document.getElementById("borangTempahan").addEventListener("submit", function (e
   }
 
   var total = kiraJumlah();
-  var noTempahan = "ZN-" + String(Date.now()).slice(-6);
+  var noTempahan = noTempahanSemasa;
   var teksBayaran = bayaran === "COD"
     ? "COD (bayar tunai semasa terima pesanan)"
     : "QR / pindahan bank (bukti pembayaran akan dilampirkan dalam chat ini)";
 
+  var masaResit = new Date().toLocaleString("ms-MY");
+  var garis = "--------------------------------";
+
   var barisItem = items.map(function (i, n) {
-    return (n + 1) + ". " + i.nama + " x" + i.qty + " = RM " + i.jumlah.toFixed(2);
+    return (n + 1) + ". " + i.nama + "\n" +
+           "    " + i.qty + " x RM " + i.harga.toFixed(2) + " = RM " + i.jumlah.toFixed(2);
   }).join("\n");
 
+  var statusBayar = bayaran === "COD"
+    ? "COD - BELUM BAYAR (bayar tunai semasa terima)"
+    : "QR - BUKTI BAYARAN DILAMPIRKAN";
+
   var mesej =
-    "🍰 *TEMPAHAN ZATNODE RESTAURANT* 🍰\n\n" +
-    "No. Tempahan: " + noTempahan + "\n\n" +
-    "👤 *MAKLUMAT PELANGGAN*\n" +
-    "Nama: " + nama + "\n" +
-    "Telefon: " + telefon + "\n" +
-    "Alamat: " + alamat + "\n\n" +
-    "🍔 *BUTIRAN TEMPAHAN*\n" +
-    barisItem + "\n\n" +
-    "💰 *JUMLAH HARGA*\n" +
-    "RM " + total.toFixed(2) + "\n\n" +
-    "💳 *KAEDAH PEMBAYARAN*\n" +
-    teksBayaran + "\n\n" +
-    "Terima kasih kerana memilih ZatNode Restaurant!";
+    "🧾 *RESIT TEMPAHAN*\n" +
+    "*ZATNODE RESTAURANT*\n" +
+    garis + "\n" +
+    "No. Resit : " + noTempahan + "\n" +
+    "Tarikh    : " + masaResit + "\n" +
+    garis + "\n" +
+    "*PELANGGAN*\n" +
+    "Nama    : " + nama + "\n" +
+    "Telefon : " + telefon + "\n" +
+    "Alamat  : " + alamat + "\n" +
+    garis + "\n" +
+    "*BUTIRAN PESANAN*\n" +
+    barisItem + "\n" +
+    garis + "\n" +
+    "*JUMLAH : RM " + total.toFixed(2) + "*\n" +
+    "Bayaran : " + statusBayar + "\n" +
+    garis + "\n" +
+    "Terima kasih kerana memilih ZatNode Restaurant! 🙏";
 
   // 1. Simpan data resit
   var dataResit = {
